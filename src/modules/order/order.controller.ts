@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 
 import { catchAsync } from "../../utils/catchAsync.ts";
@@ -67,6 +66,25 @@ const GetOrderById: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+// Get My Order By ID
+const GetMyOrderById: RequestHandler = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user?.id;
+
+  if (!userId) {
+    throw new AppError(401, "Please login first");
+  }
+
+  const order = await orderService.GetOrderById(id as string, userId);
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Order retrieved successfully",
+    data: order,
+  });
+});
+
 // Get My Orders
 const GetMyOrders: RequestHandler = catchAsync(async (req, res) => {
   const userId = req.user?.id;
@@ -123,9 +141,11 @@ const GetOrderTracking: RequestHandler = catchAsync(async (req, res) => {
 const UpdateOrderStatus: RequestHandler = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const order = await orderService.UpdateOrderStatus(  id as string,
-  req.body,
-  req.user?.role,);
+  const order = await orderService.UpdateOrderStatus(
+    id as string,
+    req.body,
+    req.user?.role,
+  );
 
   apiResponse(res, {
     statusCode: 200,
@@ -156,12 +176,36 @@ const CancelOrder: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+// Delete Order
+const DeleteOrder: RequestHandler = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const userRole = req.user?.role;
+
+  if (!userRole) {
+    throw new AppError(401, "Please login first");
+  }
+
+  const order = await orderService.DeleteOrder(
+    id as string,
+    userRole,
+  );
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Order deleted successfully",
+    data: order,
+  });
+});
+
 export const orderController = {
   CreateOrder,
   GetAllOrders,
   GetOrderById,
+  GetMyOrderById,
   GetMyOrders,
   GetOrderTracking,
   UpdateOrderStatus,
   CancelOrder,
+  DeleteOrder,
 };

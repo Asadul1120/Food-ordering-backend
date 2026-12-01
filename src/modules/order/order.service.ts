@@ -221,10 +221,16 @@ const GetAllOrders = async (query: IOrderQuery) => {
 };
 
 // 3. Get order by ID
-const GetOrderById = async (orderId: string) => {
+const GetOrderById = async (orderId: string, userId?: string) => {
   const order = await prisma.order.findUnique({
-    where: { id: orderId },
+    where: {
+      id: orderId,
 
+      // Restrict customer access to their own orders
+      ...(userId && {
+        userId,
+      }),
+    },
     select: {
       id: true,
       orderNumber: true,
@@ -745,6 +751,62 @@ const CancelOrder = async (
   });
 };
 
+
+// 8. Delete order
+const DeleteOrder = async (
+  orderId: string,
+  userRole: UserRole,
+) => {
+  return prisma.$transaction(async (tx) => {
+    // Lock order
+    await tx.$queryRaw`
+      SELECT id FROM orders
+      WHERE id = ${orderId}
+      FOR UPDATE
+    `;
+
+    // Check existing order
+    const existingOrder = await tx.order.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!existingOrder) {
+      throw new AppError(404, "Order not found");
+    }
+
+    // Check user permission
+    if (
+      userRole !== UserRole.ADMIN &&
+      userRole !== UserRole.STAFF
+    ) {
+      throw new AppError(403, "You do not have permission");
+    }
+
+    // Staff can delete only cancelled orders
+    if (
+      userRole === UserRole.STAFF &&
+      existingOrder.orderStatus !== OrderStatus.CANCELLED
+    ) {
+      throw new AppError(
+        403,
+        "Staff can only delete cancelled orders",
+      );
+    }
+
+    // Delete related payments
+    await tx.payment.deleteMany({
+      where: { orderId },
+    });
+
+    // Delete order
+    const deletedOrder = await tx.order.delete({
+      where: { id: orderId },
+    });
+
+    return deletedOrder;
+  });
+};
+
 export const orderService = {
   CreateOrder,
   GetAllOrders,
@@ -754,4 +816,5 @@ export const orderService = {
   CheckOrderPayment,
   UpdateOrderStatus,
   CancelOrder,
+  DeleteOrder,
 };

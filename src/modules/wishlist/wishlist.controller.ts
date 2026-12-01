@@ -20,6 +20,44 @@ const CreateWishlist: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+
+// Get My Wishlists
+const GetMyWishlists: RequestHandler = catchAsync(
+  async (req, res) => {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new AppError(401, "Please login first");
+    }
+
+    // Validate query parameters
+    const result = wishlistQueryValidationSchema.safeParse(
+      req.query,
+    );
+
+    if (!result.success) {
+      throw new AppError(
+        400,
+        result.error.issues[0]?.message ??
+          "Invalid query parameters",
+      );
+    }
+
+    const wishlists = await wishlistService.GetMyWishlists(
+      userId,
+      result.data,
+    );
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Your wishlists retrieved successfully",
+      data: wishlists,
+    });
+  },
+);
+
+
 // 2. Get All Wishlists
 const GetAllWishlists: RequestHandler = catchAsync(async (req, res) => {
   const result = wishlistQueryValidationSchema.safeParse(req.query);
@@ -88,6 +126,7 @@ const DeleteWishlist: RequestHandler = catchAsync(async (req, res) => {
 
 export const wishlistController = {
   CreateWishlist,
+  GetMyWishlists,
   GetAllWishlists,
   GetWishlistById,
   UpdateWishlistStatus,

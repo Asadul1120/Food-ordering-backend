@@ -25,7 +25,7 @@ router.get("/", productController.GetAllProducts);
 
 router.get(
   "/admin",
-  Auth(UserRole.ADMIN),
+  Auth(UserRole.ADMIN, UserRole.STAFF),
   productController.GetAdminProducts,
 );
 
@@ -34,11 +34,7 @@ router.get("/featured", productController.GetFeaturedProducts);
 
 router.get("/category/:categoryId", productController.GetProductsByCategory);
 
-router.get(
-  "/admin",
-  Auth(UserRole.ADMIN),
-  productController.GetAdminProducts,
-);
+
 
 router.patch(
   "/:id",

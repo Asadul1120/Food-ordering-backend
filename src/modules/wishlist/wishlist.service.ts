@@ -33,6 +33,66 @@ const formatCustomerAddress = (
   return address || null;
 };
 
+// Get My Wishlists - Customer
+const GetMyWishlists = async (userId: string, query: IWishlistQuery) => {
+  const { page, limit, status, search } = query;
+
+  const skip = (page - 1) * limit;
+
+  // Get only the logged-in customer's wishlists
+  const where: Prisma.WishlistWhereInput = {
+    userId,
+
+    ...(status && {
+      status,
+    }),
+
+    ...(search && {
+      foodName: {
+        contains: search,
+        mode: "insensitive",
+      },
+    }),
+  };
+
+  const [wishlists, totalWishlists] = await prisma.$transaction([
+    prisma.wishlist.findMany({
+      where,
+      skip,
+      take: limit,
+
+      orderBy: {
+        createdAt: "desc",
+      },
+
+      select: {
+        id: true,
+        foodName: true,
+        foodDescription: true,
+        expectedTime: true,
+        status: true,
+        adminNote: true,
+        createdAt: true,
+      },
+    }),
+
+    prisma.wishlist.count({
+      where,
+    }),
+  ]);
+
+  return {
+    wishlists,
+
+    pagination: {
+      totalWishlists,
+      currentPage: page,
+      totalPages: Math.ceil(totalWishlists / limit),
+      limit,
+    },
+  };
+};
+
 // 1. Create Wishlist
 const CreateWishlist = async (
   payload: ICreateWishlistInput,
@@ -265,6 +325,7 @@ const DeleteWishlist = async (id: string) => {
 
 export const wishlistService = {
   CreateWishlist,
+  GetMyWishlists,
   GetAllWishlists,
   GetWishlistById,
   UpdateWishlistStatus,
