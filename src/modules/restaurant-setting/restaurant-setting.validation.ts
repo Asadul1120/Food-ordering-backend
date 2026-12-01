@@ -43,6 +43,17 @@ const linkSchema = z
   )
   .transform((value) => value || null);
 
+  const emailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .refine(
+    (value) =>
+      value === "" || z.email().safeParse(value).success,
+    "Enter a valid email address",
+  )
+  .transform((value) => value || null);
+
 export const saveRestaurantSettingSchema = z
   .object({
     name: z.string().trim().min(2).max(100),
@@ -50,6 +61,8 @@ export const saveRestaurantSettingSchema = z
     description: optionalText(600),
     phone: phoneSchema,
     whatsappNumber: phoneSchema,
+    supportEmail: emailSchema,
+    email: emailSchema,
     address: optionalText(300),
     deliveryArea: optionalText(250),
     googleMapsUrl: linkSchema,

@@ -17,6 +17,11 @@ const publicSelect = {
   logoUrl: true,
   phone: true,
   whatsappNumber: true,
+
+  // Email addresses
+  supportEmail: true,
+  email: true,
+
   address: true,
   deliveryArea: true,
   googleMapsUrl: true,
@@ -24,7 +29,12 @@ const publicSelect = {
   timezone: true,
   hours: {
     orderBy: { dayOfWeek: "asc" },
-    select: { dayOfWeek: true, opensAt: true, closesAt: true, isClosed: true },
+    select: {
+      dayOfWeek: true,
+      opensAt: true,
+      closesAt: true,
+      isClosed: true,
+    },
   },
 } satisfies Prisma.RestaurantSettingSelect;
 

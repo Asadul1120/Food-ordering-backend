@@ -7,6 +7,11 @@ model RestaurantSetting {
   logoPublicId   String?
   phone          String?
   whatsappNumber String?
+
+  // Email addresses
+  supportEmail   String?
+  email          String?
+
   address        String?
   deliveryArea   String?
   googleMapsUrl  String?
