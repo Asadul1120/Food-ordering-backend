@@ -1,0 +1,41 @@
+model PreOrderEvent {
+  id String @id @default(ulid())
+
+  productId String
+
+  title       String
+  description String?
+
+  price       Decimal @db.Decimal(10, 2)
+  servesCount Int     @default(1)
+
+  includedItems String[] @default([])
+
+  bookingOpensAt  DateTime
+  bookingClosesAt DateTime
+  cookingDate     DateTime
+
+  maxQuantity      Int
+  reservedQuantity Int @default(0)
+
+  status PreOrderEventStatus @default(DRAFT)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([status, bookingOpensAt])
+  @@map("pre_order_events")
+}
+
+enum PreOrderEventStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}

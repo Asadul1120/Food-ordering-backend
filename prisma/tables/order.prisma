@@ -22,6 +22,11 @@ model Order {
 
   coupon Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
+  orderType       OrderType @default(REGULAR)
+  preOrderEventId String?
+
+  preOrderEvent PreOrderEvent? @relation(fields: [preOrderEventId], references: [id], onDelete: Restrict)
+
   orderItems OrderItem[]
   payments   Payment[]
 
@@ -42,4 +47,9 @@ enum OrderStatus {
   OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED
+}
+
+enum OrderType {
+  REGULAR
+  PRE_ORDER
 }

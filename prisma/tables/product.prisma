@@ -17,7 +17,8 @@ model Product {
 
   category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  orderItems OrderItem[]
+  orderItems     OrderItem[]
+  preOrderEvents PreOrderEvent[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

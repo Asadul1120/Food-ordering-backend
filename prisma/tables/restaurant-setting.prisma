@@ -9,14 +9,14 @@ model RestaurantSetting {
   whatsappNumber String?
 
   // Email addresses
-  supportEmail   String?
-  email          String?
+  supportEmail String?
+  email        String?
 
-  address        String?
-  deliveryArea   String?
-  googleMapsUrl  String?
-  facebookUrl    String?
-  timezone       String  @default("Asia/Dhaka")
+  address       String?
+  deliveryArea  String?
+  googleMapsUrl String?
+  facebookUrl   String?
+  timezone      String  @default("Asia/Dhaka")
 
   hours RestaurantHour[]
 

@@ -540,6 +540,16 @@ const UpdateOrderStatus = async (
         orderStatus: true,
         totalAmount: true,
 
+        // Pre-order event ID
+        preOrderEventId: true,
+
+        // Order item quantities
+        orderItems: {
+          select: {
+            quantity: true,
+          },
+        },
+
         payments: {
           select: {
             paymentMethod: true,
@@ -642,6 +652,35 @@ const UpdateOrderStatus = async (
           checkoutUrl: null,
         },
       });
+
+      // Release pre-order capacity after cancellation
+      if (existingOrder.preOrderEventId) {
+        const totalQuantity = existingOrder.orderItems.reduce(
+          (total, item) => total + item.quantity,
+          0,
+        );
+
+        if (totalQuantity > 0) {
+          const capacityUpdate = await tx.preOrderEvent.updateMany({
+            where: {
+              id: existingOrder.preOrderEventId,
+              reservedQuantity: {
+                gte: totalQuantity,
+              },
+            },
+
+            data: {
+              reservedQuantity: {
+                decrement: totalQuantity,
+              },
+            },
+          });
+
+          if (capacityUpdate.count === 0) {
+            throw new AppError(409, "Pre-order capacity could not be released");
+          }
+        }
+      }
     }
 
     return order;
@@ -670,6 +709,22 @@ const CancelOrder = async (
         userId: true,
         orderStatus: true,
 
+        // Pre-order information
+        preOrderEventId: true,
+
+        preOrderEvent: {
+          select: {
+            bookingClosesAt: true,
+          },
+        },
+
+        // Order item quantities
+        orderItems: {
+          select: {
+            quantity: true,
+          },
+        },
+
         payments: {
           select: {
             paymentMethod: true,
@@ -690,6 +745,15 @@ const CancelOrder = async (
 
     if (userRole !== UserRole.ADMIN && userRole !== UserRole.CUSTOMER) {
       throw new AppError(403, "You do not have permission");
+    }
+
+    // Customer can cancel pre-order before booking deadline
+    if (
+      userRole === UserRole.CUSTOMER &&
+      existingOrder.preOrderEvent &&
+      new Date() >= existingOrder.preOrderEvent.bookingClosesAt
+    ) {
+      throw new AppError(400, "Pre-order cancellation deadline has passed");
     }
 
     const allowedStatuses: OrderStatus[] =
@@ -738,6 +802,35 @@ const CancelOrder = async (
       },
     });
 
+    // Release pre-order capacity after cancellation
+    if (existingOrder.preOrderEventId) {
+      const totalQuantity = existingOrder.orderItems.reduce(
+        (total, item) => total + item.quantity,
+        0,
+      );
+
+      if (totalQuantity > 0) {
+        const capacityUpdate = await tx.preOrderEvent.updateMany({
+          where: {
+            id: existingOrder.preOrderEventId,
+            reservedQuantity: {
+              gte: totalQuantity,
+            },
+          },
+
+          data: {
+            reservedQuantity: {
+              decrement: totalQuantity,
+            },
+          },
+        });
+
+        if (capacityUpdate.count === 0) {
+          throw new AppError(409, "Pre-order capacity could not be released");
+        }
+      }
+    }
+
     return tx.order.findUnique({
       where: { id: orderId },
 
@@ -751,12 +844,8 @@ const CancelOrder = async (
   });
 };
 
-
 // 8. Delete order
-const DeleteOrder = async (
-  orderId: string,
-  userRole: UserRole,
-) => {
+const DeleteOrder = async (orderId: string, userRole: UserRole) => {
   return prisma.$transaction(async (tx) => {
     // Lock order
     await tx.$queryRaw`
@@ -775,10 +864,7 @@ const DeleteOrder = async (
     }
 
     // Check user permission
-    if (
-      userRole !== UserRole.ADMIN &&
-      userRole !== UserRole.STAFF
-    ) {
+    if (userRole !== UserRole.ADMIN && userRole !== UserRole.STAFF) {
       throw new AppError(403, "You do not have permission");
     }
 
@@ -787,9 +873,17 @@ const DeleteOrder = async (
       userRole === UserRole.STAFF &&
       existingOrder.orderStatus !== OrderStatus.CANCELLED
     ) {
+      throw new AppError(403, "Staff can only delete cancelled orders");
+    }
+
+    // Pre-order must be cancelled before deleting
+    if (
+      existingOrder.preOrderEventId &&
+      existingOrder.orderStatus !== OrderStatus.CANCELLED
+    ) {
       throw new AppError(
-        403,
-        "Staff can only delete cancelled orders",
+        400,
+        "Please cancel this pre-order before deleting it",
       );
     }
 
