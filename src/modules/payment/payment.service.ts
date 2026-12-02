@@ -1044,7 +1044,10 @@ const InitiatePayment = async (orderId: string, access: IPaymentAccess) => {
 };
 
 // 2. Verify bKash Payment
-const VerifyPayment = async (payload: IVerifyPaymentInput) => {
+const VerifyPayment = async (
+  payload: IVerifyPaymentInput,
+  access: IPaymentAccess,
+) => {
   const existingPayment = await prisma.payment.findUnique({
     where: { providerPaymentId: payload.paymentID },
     select: { orderId: true },
@@ -1065,6 +1068,8 @@ const VerifyPayment = async (payload: IVerifyPaymentInput) => {
             select: {
               orderNumber: true,
               orderStatus: true,
+              userId: true,
+              guestTokenHash: true,
             },
           },
         },
@@ -1077,6 +1082,9 @@ const VerifyPayment = async (payload: IVerifyPaymentInput) => {
       if (payment.paymentMethod !== PaymentMethod.BKASH) {
         throw new AppError(400, "This is not a bKash payment");
       }
+
+      // Verify payment ownership
+      CheckPaymentAccess(payment.order, access);
 
       // Already verified
       if (payment.paymentStatus === PaymentStatus.PAID) {

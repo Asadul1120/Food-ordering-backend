@@ -23,9 +23,11 @@ router.post(
   paymentController.InitiatePayment,
 );
 
-// Public payment verification
+
+// Verify Payment
 router.post(
   "/verify",
+  OptionalAuth,
   validateRequest(verifyPaymentValidationSchema),
   paymentController.VerifyPayment,
 );

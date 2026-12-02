@@ -31,8 +31,13 @@ const InitiatePayment: RequestHandler = catchAsync(async (req, res) => {
 });
 
 // Verify Payment
+// Verify Payment
 const VerifyPayment: RequestHandler = catchAsync(async (req, res) => {
-  const payment = await paymentService.VerifyPayment(req.body);
+  const payment = await paymentService.VerifyPayment(req.body, {
+    userId: req.user?.id,
+    userRole: req.user?.role,
+    guestToken: req.get("x-guest-token"),
+  });
 
   const message =
     payment.paymentStatus === "PAID"
@@ -46,7 +51,6 @@ const VerifyPayment: RequestHandler = catchAsync(async (req, res) => {
     data: payment,
   });
 });
-
 // Get payment details by order ID
 const GetOrderPayment: RequestHandler = catchAsync(async (req, res) => {
   const { orderId } = req.params;
