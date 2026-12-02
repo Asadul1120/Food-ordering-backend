@@ -95,20 +95,6 @@ const productQueryFieldsSchema = z.object({
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
 
-// Get All Products Validation
-// export const productQueryValidationSchema = productQueryFieldsSchema
-//   .strict()
-//   .refine(
-//     (data) =>
-//       data.minPrice === undefined ||
-//       data.maxPrice === undefined ||
-//       data.minPrice <= data.maxPrice,
-//     {
-//       message: "Minimum price cannot be greater than maximum price",
-//       path: ["maxPrice"],
-//     },
-//   );
-
 // Get Products By Category Validation
 export const productCategoryQueryValidationSchema = productQueryFieldsSchema
   .omit({
@@ -147,6 +133,16 @@ export const updateProductValidationSchema = z
     description: z.preprocess(
       (value) => (value === "" ? null : value),
       z.string().trim().max(1000).nullable().optional(),
+    ),
+
+    // Price validation added for product update
+    price: z.preprocess(
+      (value) => (value === undefined ? undefined : String(value).trim()),
+      z
+        .string()
+        .regex(/^\d+(\.\d{1,2})?$/, "Price must have up to 2 decimal places")
+        .refine((value) => Number(value) > 0, "Price must be greater than 0")
+        .optional(),
     ),
 
     preparationTime: z.preprocess(
