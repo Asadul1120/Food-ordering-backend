@@ -373,18 +373,39 @@ const GetOrderTracking = async (orderNumber: string, customerPhone: string) => {
       customerName: true,
       customerPhone: true,
       deliveryAddress: true,
+
       orderNumber: true,
       orderStatus: true,
+
+      subtotal: true,
+      discountAmount: true,
+      deliveryCharge: true,
+      totalAmount: true,
+
       createdAt: true,
       updatedAt: true,
 
+      // Ordered food items
+      orderItems: {
+        select: {
+          id: true,
+          productName: true,
+          productPrice: true,
+          quantity: true,
+          subtotal: true,
+        },
+      },
+
+      // Payment information
       payments: {
         orderBy: {
           createdAt: "desc",
         },
 
         select: {
+          paymentMethod: true,
           paymentStatus: true,
+          amount: true,
           paidAt: true,
         },
       },
