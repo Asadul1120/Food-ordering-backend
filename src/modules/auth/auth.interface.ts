@@ -17,3 +17,14 @@ export interface IVerifyOtpInput {
   email: string;
   otp: string;
 }
+
+
+export interface IForgotPasswordInput {
+  email: string;
+}
+
+export interface IResetPasswordInput {
+  email: string;
+  otp: string;
+  newPassword: string;
+}

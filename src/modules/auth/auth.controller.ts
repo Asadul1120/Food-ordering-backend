@@ -45,7 +45,6 @@ const Register: RequestHandler = catchAsync(async (req, res) => {
 const Login: RequestHandler = catchAsync(async (req, res) => {
   const result = await authService.LoginUser(req.body);
 
-  
   // OTP verification required
   if (result.requiresOtp) {
     apiResponse(res, {
@@ -101,6 +100,26 @@ const verifyLoginOtp: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+const ForgotPassword: RequestHandler = catchAsync(async (req, res) => {
+  const result = await authService.ForgotPassword(req.body);
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: result.message,
+  });
+});
+
+const ResetPassword: RequestHandler = catchAsync(async (req, res) => {
+  const result = await authService.ResetPassword(req.body);
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: result.message,
+  });
+});
+
 const getMe: RequestHandler = catchAsync(async (req, res) => {
   const userId = req.user?.id;
   const user = await authService.GetCurrentUser(userId as string);
@@ -151,6 +170,8 @@ export const authController = {
   Register,
   Login,
   verifyLoginOtp,
+  ForgotPassword,
+  ResetPassword,
   getMe,
   Logout,
   refreshToken,

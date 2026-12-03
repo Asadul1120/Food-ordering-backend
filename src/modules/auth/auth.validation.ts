@@ -36,3 +36,28 @@ export const verifyOtpValidationSchema = z.object({
     message: "OTP must be exactly 6 digits",
   }),
 });
+
+
+
+export const forgotPasswordValidationSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Invalid email address"),
+});
+
+export const resetPasswordValidationSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Invalid email address"),
+
+  otp: z.string().regex(/^\d{6}$/, {
+    message: "OTP must be exactly 6 digits",
+  }),
+
+  newPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password cannot exceed 72 characters"),
+});

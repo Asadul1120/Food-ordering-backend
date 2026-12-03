@@ -17,6 +17,8 @@ import type {
   IRegisterInput,
   ILoginInput,
   IVerifyOtpInput,
+  IResetPasswordInput,
+  IForgotPasswordInput,
 } from "./auth.interface.ts";
 import { generateOtp, verifyOtp } from "../../utils/otp.utils.ts";
 
@@ -190,6 +192,138 @@ const verifyLoginOtp = async (payload: IVerifyOtpInput) => {
   };
 };
 
+
+/* =========================================
+   FORGOT PASSWORD
+========================================= */
+
+const ForgotPassword = async (
+  payload: IForgotPasswordInput,
+) => {
+  const responseMessage =
+    "If an account exists with this email, a password reset code has been sent.";
+
+  const user = await prisma.user.findUnique({
+    where: {
+      email: payload.email.trim(),
+    },
+
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isActive: true,
+    },
+  });
+
+  // Do not reveal whether an email exists
+  if (!user || !user.isActive) {
+    return {
+      message: responseMessage,
+    };
+  }
+
+  // Generate 6-digit OTP
+  const otp = await generateOtp(
+    user.email,
+    OtpPurpose.FORGOT_PASSWORD,
+  );
+
+  // Send password reset email
+  try {
+    await sendEmail({
+      to: user.email,
+
+      subject: "Reset Your Side Kitchen Password",
+
+      templateName: "password-reset-otp",
+
+      templateData: {
+        name: user.name,
+        email: user.email,
+        otp,
+        expirationMinutes: 5,
+      },
+    });
+  } catch (error) {
+    console.error("Password reset email failed:", error);
+  }
+
+  return {
+    message: responseMessage,
+  };
+};
+
+
+/* =========================================
+   RESET PASSWORD
+========================================= */
+
+const ResetPassword = async (
+  payload: IResetPasswordInput,
+) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      email: payload.email.trim(),
+    },
+
+    select: {
+      id: true,
+      email: true,
+      isActive: true,
+    },
+  });
+
+  if (!user || !user.isActive) {
+    throw new AppError(
+      400,
+      "Invalid or expired verification code",
+    );
+  }
+
+  // Hash the new password
+  const hashedPassword = await hashPassword(
+    payload.newPassword,
+  );
+
+  // Verify OTP and update password atomically
+  await prisma.$transaction(async (tx) => {
+    const otpResult = await tx.otpVerification.deleteMany({
+      where: {
+        email: user.email,
+        otp: payload.otp,
+        purpose: OtpPurpose.FORGOT_PASSWORD,
+
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    if (otpResult.count !== 1) {
+      throw new AppError(
+        400,
+        "Invalid or expired verification code",
+      );
+    }
+
+    await tx.user.update({
+      where: {
+        id: user.id,
+      },
+
+      data: {
+        password: hashedPassword,
+      },
+    });
+  });
+
+  return {
+    message: "Password reset successfully",
+  };
+};
+
+
 const GetCurrentUser = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: {
@@ -254,6 +388,8 @@ export const authService = {
   RegisterUser,
   LoginUser,
   verifyLoginOtp,
+  ForgotPassword,
+  ResetPassword,
   GetCurrentUser,
   refreshToken,
 };
