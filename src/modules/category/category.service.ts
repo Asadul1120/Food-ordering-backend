@@ -91,7 +91,7 @@ const GetAllCategories = async () => {
       isActive: true,
     },
     orderBy: {
-      createdAt: "desc",
+      createdAt: "asc",
     },
     select: {
       id: true,

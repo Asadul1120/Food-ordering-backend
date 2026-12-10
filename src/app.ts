@@ -16,6 +16,7 @@ import { wishlistRoutes } from "./modules/wishlist/wishlist.route.ts";
 import { restaurantSettingRoutes } from "./modules/restaurant-setting/restaurant-setting.route.ts";
 import { preOrderRoutes } from "./modules/pre-order/pre-order.route.ts";
 import { reportRoutes } from "./modules/report/report.route.ts";
+import { contentPageRoutes } from "./modules/content-page/content-page.route.ts";
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use("/api/v1/wishlists", wishlistRoutes);
 app.use("/api/v1/restaurant-settings", restaurantSettingRoutes);
 app.use("/api/v1/pre-orders", preOrderRoutes);
 app.use("/api/v1/reports", reportRoutes);
+app.use("/api/v1/content-pages", contentPageRoutes);
 
 
 
