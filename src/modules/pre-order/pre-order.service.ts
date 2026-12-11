@@ -393,7 +393,7 @@ const CreatePreOrderReservation = async (
   }
 
   const orderNumber =
-    `PRE-${randomBytes(16).toString("hex").toUpperCase()}`;
+    `PRE-${randomBytes(4).toString("hex").toUpperCase()}`;
 
   // Guest receives a secure token
   const guestToken = userId

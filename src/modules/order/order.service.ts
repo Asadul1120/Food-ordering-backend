@@ -40,7 +40,7 @@ const CreateOrder = async (payload: ICreateOrderInput, userId?: string) => {
     throw new AppError(400, "Invalid payment method");
   }
 
-  const orderNumber = `ORD-${randomBytes(16).toString("hex").toUpperCase()}`;
+  const orderNumber = `ORD-${randomBytes(4).toString("hex").toUpperCase()}`;
 
   const guestToken = userId ? null : randomBytes(32).toString("hex");
 
