@@ -67,6 +67,22 @@ export const saveRestaurantSettingSchema = z
     deliveryArea: optionalText(250),
     googleMapsUrl: linkSchema,
     facebookUrl: linkSchema,
+
+    // Hero Section
+    heroBadge: optionalText(100),
+
+    heroStat1Value: optionalText(10),
+    heroStat1Label: optionalText(50),
+
+    heroStat2Value: optionalText(10),
+    heroStat2Label: optionalText(50),
+
+    heroStat3Value: optionalText(10),
+    heroStat3Label: optionalText(50),
+
+    // Footer
+    footerDescription: optionalText(700),
+
     hours: z.preprocess(
       (value) => {
         if (typeof value !== "string") return value;
@@ -85,5 +101,6 @@ export const saveRestaurantSettingSchema = z
           "Provide the hours for all seven days",
         ),
     ),
+    
   })
   .strict();

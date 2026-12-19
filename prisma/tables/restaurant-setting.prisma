@@ -1,3 +1,4 @@
+
 model RestaurantSetting {
   id             String  @id
   name           String
@@ -17,6 +18,18 @@ model RestaurantSetting {
   googleMapsUrl String?
   facebookUrl   String?
   timezone      String  @default("Asia/Dhaka")
+
+  // Hero Section Content
+  heroBadge       String?
+  heroStat1Value  String?
+  heroStat1Label  String?
+  heroStat2Value  String?
+  heroStat2Label  String?
+  heroStat3Value  String?
+  heroStat3Label  String?
+
+  // Footer Content
+  footerDescription String?
 
   hours RestaurantHour[]
 

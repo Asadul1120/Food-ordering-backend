@@ -26,6 +26,19 @@ const publicSelect = {
   deliveryArea: true,
   googleMapsUrl: true,
   facebookUrl: true,
+
+  // Hero Section
+  heroBadge: true,
+  heroStat1Value: true,
+  heroStat1Label: true,
+  heroStat2Value: true,
+  heroStat2Label: true,
+  heroStat3Value: true,
+  heroStat3Label: true,
+
+  // Footer
+  footerDescription: true,
+
   timezone: true,
   hours: {
     orderBy: { dayOfWeek: "asc" },
