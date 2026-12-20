@@ -7,6 +7,8 @@ import {
   createProductValidationSchema,
   updateProductAvailabilityValidationSchema,
   updateProductFeaturedValidationSchema,
+  updateProductSlidingValidationSchema,
+  updateProductTodaysAvailableValidationSchema,
   updateProductValidationSchema,
 } from "./product.validation.ts";
 import { uploadProductImage } from "../../middleware/upload.ts";
@@ -29,12 +31,12 @@ router.get(
   productController.GetAdminProducts,
 );
 
-
 router.get("/featured", productController.GetFeaturedProducts);
 
+router.get("/todays-available", productController.GetTodaysAvailableProducts);
+router.get("/sliding", productController.GetSlidingProducts);
+
 router.get("/category/:categoryId", productController.GetProductsByCategory);
-
-
 
 router.patch(
   "/:id",
@@ -58,6 +60,22 @@ router.patch(
   Auth(UserRole.ADMIN),
   validateRequest(updateProductFeaturedValidationSchema),
   productController.UpdateProductFeatured,
+);
+
+// Update Today's Available Status
+router.patch(
+  "/:id/today-available",
+  Auth(UserRole.ADMIN),
+  validateRequest(updateProductTodaysAvailableValidationSchema),
+  productController.UpdateProductTodaysAvailable,
+);
+
+// Update Sliding Status
+router.patch(
+  "/:id/sliding",
+  Auth(UserRole.ADMIN),
+  validateRequest(updateProductSlidingValidationSchema),
+  productController.UpdateProductSliding,
 );
 
 router.delete("/:id", Auth(UserRole.ADMIN), productController.DeleteProduct);

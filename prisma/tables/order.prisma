@@ -1,5 +1,5 @@
 model Order {
-  id          String @id  @default(ulid())
+  id          String @id @default(ulid())
   orderNumber String @unique
 
   userId         String?

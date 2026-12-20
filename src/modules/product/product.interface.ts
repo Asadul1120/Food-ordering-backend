@@ -4,6 +4,8 @@ export interface ICreateProductInput {
   slug?: string;
   description?: string;
   price: string;
+  isTodaysAvailable?: boolean;
+  isSliding?: boolean;
   preparationTime?: number;
 }
 
@@ -12,6 +14,7 @@ export interface IProductQuery {
   limit: number;
   search?: string;
   categoryId?: string;
+  isTodaysAvailable?: boolean;
   minPrice?: number;
   maxPrice?: number;
   sortBy: "createdAt" | "price" | "name";
@@ -26,6 +29,8 @@ export interface IUpdateProductInput {
   slug?: string;
   description?: string | null;
   price?: string;
+  isTodaysAvailable?: boolean;
+  isSliding?: boolean;
   preparationTime?: number | null;
 }
 
@@ -34,4 +39,11 @@ export interface IUpdateProductAvailabilityInput {
 }
 export interface IUpdateProductFeaturedInput {
   isFeatured: boolean;
+}
+export interface IUpdateProductTodaysAvailableInput {
+  isTodaysAvailable: boolean;
+}
+
+export interface IUpdateProductSlidingInput {
+  isSliding: boolean;
 }

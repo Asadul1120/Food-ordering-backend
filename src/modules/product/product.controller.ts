@@ -83,6 +83,32 @@ const GetFeaturedProducts: RequestHandler = catchAsync(async (_req, res) => {
   });
 });
 
+// Get Today's Available Products
+const GetTodaysAvailableProducts: RequestHandler = catchAsync(
+  async (_req, res) => {
+    const products = await productService.GetTodaysAvailableProducts();
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Today's available products retrieved successfully",
+      data: products,
+    });
+  },
+);
+
+// Get Sliding Products
+const GetSlidingProducts: RequestHandler = catchAsync(async (_req, res) => {
+  const products = await productService.GetSlidingProducts();
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Sliding products retrieved successfully",
+    data: products,
+  });
+});
+
 const GetProductsByCategory: RequestHandler = catchAsync(async (req, res) => {
   const { categoryId } = req.params;
 
@@ -159,6 +185,38 @@ const UpdateProductFeatured: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+// Update Today's Available Status
+const UpdateProductTodaysAvailable: RequestHandler = catchAsync(
+  async (req, res) => {
+    const product = await productService.UpdateProductTodaysAvailable(
+      req.params.id as string,
+      req.body,
+    );
+
+    apiResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Today's available status updated successfully",
+      data: product,
+    });
+  },
+);
+
+// Update Sliding Status
+const UpdateProductSliding: RequestHandler = catchAsync(async (req, res) => {
+  const product = await productService.UpdateProductSliding(
+    req.params.id as string,
+    req.body,
+  );
+
+  apiResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Sliding status updated successfully",
+    data: product,
+  });
+});
+
 const DeleteProduct: RequestHandler = catchAsync(async (req, res) => {
   const { id } = req.params;
 
@@ -178,9 +236,13 @@ export const productController = {
   GetAdminProducts,
   GetProductById,
   GetFeaturedProducts,
+  GetTodaysAvailableProducts,
+  GetSlidingProducts,
   GetProductsByCategory,
   UpdateProduct,
   UpdateProductAvailability,
   UpdateProductFeatured,
+  UpdateProductTodaysAvailable,
+  UpdateProductSliding,
   DeleteProduct,
 };

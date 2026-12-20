@@ -12,6 +12,8 @@ import type {
   IUpdateProductAvailabilityInput,
   IUpdateProductFeaturedInput,
   IUpdateProductInput,
+  IUpdateProductSlidingInput,
+  IUpdateProductTodaysAvailableInput,
 } from "./product.interface.ts";
 
 const CreateProduct = async (
@@ -87,6 +89,8 @@ const CreateProduct = async (
         isAvailable: true,
         isFeatured: true,
         preparationTime: true,
+        isTodaysAvailable: true,
+        isSliding: true,
         createdAt: true,
         updatedAt: true,
         category: {
@@ -123,6 +127,7 @@ const GetAllProducts = async (query: IProductQuery, includeHidden = false) => {
     limit,
     search,
     categoryId,
+    isTodaysAvailable,
     minPrice,
     maxPrice,
     sortBy,
@@ -153,6 +158,9 @@ const GetAllProducts = async (query: IProductQuery, includeHidden = false) => {
 
     ...(categoryId && {
       categoryId,
+    }),
+    ...(isTodaysAvailable === true && {
+      isTodaysAvailable: true,
     }),
 
     ...(search && {
@@ -235,7 +243,6 @@ const GetAllProducts = async (query: IProductQuery, includeHidden = false) => {
   };
 };
 
-
 const GetAdminProducts = async (query: IProductQuery) => {
   const {
     page,
@@ -295,6 +302,8 @@ const GetAdminProducts = async (query: IProductQuery) => {
         imageUrl: true,
         isAvailable: true,
         isFeatured: true,
+        isTodaysAvailable: true,
+        isSliding: true,
         preparationTime: true,
         createdAt: true,
         updatedAt: true,
@@ -340,6 +349,8 @@ const GetProductById = async (productId: string) => {
       isAvailable: true,
       isFeatured: true,
       preparationTime: true,
+      isTodaysAvailable: true,
+      isSliding: true,
       createdAt: true,
       updatedAt: true,
       category: {
@@ -381,6 +392,8 @@ const GetFeaturedProducts = async () => {
       imageUrl: true,
       isAvailable: true,
       isFeatured: true,
+      isTodaysAvailable: true,
+      isSliding: true,
       preparationTime: true,
       createdAt: true,
       updatedAt: true,
@@ -537,6 +550,8 @@ const UpdateProduct = async (
         isAvailable: true,
         isFeatured: true,
         preparationTime: true,
+        isTodaysAvailable: true,
+        isSliding: true,
         createdAt: true,
         updatedAt: true,
         category: {
@@ -648,7 +663,164 @@ const UpdateProductFeatured = async (
 
   return product;
 };
+// Get Today's Available Products
+const GetTodaysAvailableProducts = async () => {
+  const products = await prisma.product.findMany({
+    where: {
+      isTodaysAvailable: true,
+      isAvailable: true,
+      category: {
+        isActive: true,
+      },
+    },
 
+    orderBy: {
+      createdAt: "desc",
+    },
+
+    select: {
+      id: true,
+      categoryId: true,
+      name: true,
+      slug: true,
+      description: true,
+      price: true,
+      imageUrl: true,
+      isAvailable: true,
+      isFeatured: true,
+      isTodaysAvailable: true,
+      isSliding: true,
+      preparationTime: true,
+      createdAt: true,
+      updatedAt: true,
+
+      category: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+    },
+  });
+
+  return products;
+};
+// Get Hero Sliding Products
+const GetSlidingProducts = async () => {
+  const products = await prisma.product.findMany({
+    where: {
+      isSliding: true,
+      isAvailable: true,
+      category: {
+        isActive: true,
+      },
+    },
+
+    orderBy: {
+      createdAt: "desc",
+    },
+
+    select: {
+      id: true,
+      categoryId: true,
+      name: true,
+      slug: true,
+      description: true,
+      price: true,
+      imageUrl: true,
+      isAvailable: true,
+      isFeatured: true,
+      isTodaysAvailable: true,
+      isSliding: true,
+      preparationTime: true,
+      createdAt: true,
+      updatedAt: true,
+
+      category: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+    },
+  });
+
+  return products;
+};
+
+// Update Today's Available Status
+const UpdateProductTodaysAvailable = async (
+  productId: string,
+  payload: IUpdateProductTodaysAvailableInput,
+) => {
+  const existingProduct = await prisma.product.findUnique({
+    where: {
+      id: productId,
+    },
+  });
+
+  if (!existingProduct) {
+    throw new AppError(404, "Product not found");
+  }
+
+  const product = await prisma.product.update({
+    where: {
+      id: productId,
+    },
+
+    data: {
+      isTodaysAvailable: payload.isTodaysAvailable,
+    },
+
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      isTodaysAvailable: true,
+      updatedAt: true,
+    },
+  });
+
+  return product;
+};
+
+// Update Hero Sliding Status
+const UpdateProductSliding = async (
+  productId: string,
+  payload: IUpdateProductSlidingInput,
+) => {
+  const existingProduct = await prisma.product.findUnique({
+    where: {
+      id: productId,
+    },
+  });
+
+  if (!existingProduct) {
+    throw new AppError(404, "Product not found");
+  }
+
+  const product = await prisma.product.update({
+    where: {
+      id: productId,
+    },
+
+    data: {
+      isSliding: payload.isSliding,
+    },
+
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      isSliding: true,
+      updatedAt: true,
+    },
+  });
+
+  return product;
+};
 const DeleteProduct = async (productId: string) => {
   const existingProduct = await prisma.product.findUnique({
     where: {
@@ -721,5 +893,9 @@ export const productService = {
   UpdateProduct,
   UpdateProductAvailability,
   UpdateProductFeatured,
+  GetTodaysAvailableProducts,
+  GetSlidingProducts,
+  UpdateProductTodaysAvailable,
+  UpdateProductSliding,
   DeleteProduct,
 };

@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+// Convert FormData string values into boolean values
+const booleanField = z.preprocess((value) => {
+  if (value === "true") return true;
+  if (value === "false") return false;
+
+  return value;
+}, z.boolean().optional());
+
 export const createProductValidationSchema = z
   .object({
     categoryId: z.string().min(1, "Category ID is required"),
@@ -34,7 +42,8 @@ export const createProductValidationSchema = z
         .regex(/^\d+(\.\d{1,2})?$/, "Price must have up to 2 decimal places")
         .refine((value) => Number(value) > 0, "Price must be greater than 0"),
     ),
-
+    isTodaysAvailable: booleanField,
+    isSliding: booleanField,
     preparationTime: z.preprocess(
       (value) =>
         value === "" || value === undefined ? undefined : Number(value),
@@ -56,7 +65,10 @@ export const productQueryValidationSchema = z
     search: z.string().trim().optional(),
 
     categoryId: z.string().optional(),
-
+    isTodaysAvailable: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional(),
     minPrice: z.coerce.number().nonnegative().optional(),
 
     maxPrice: z.coerce.number().nonnegative().optional(),
@@ -85,7 +97,10 @@ const productQueryFieldsSchema = z.object({
   search: z.string().trim().optional(),
 
   categoryId: z.string().optional(),
-
+  isTodaysAvailable: z
+    .enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional(),
   minPrice: z.coerce.number().nonnegative().optional(),
 
   maxPrice: z.coerce.number().nonnegative().optional(),
@@ -144,7 +159,8 @@ export const updateProductValidationSchema = z
         .refine((value) => Number(value) > 0, "Price must be greater than 0")
         .optional(),
     ),
-
+    isTodaysAvailable: booleanField,
+    isSliding: booleanField,
     preparationTime: z.preprocess(
       (value) =>
         value === ""
@@ -171,5 +187,19 @@ export const updateProductAvailabilityValidationSchema = z
 export const updateProductFeaturedValidationSchema = z
   .object({
     isFeatured: z.boolean(),
+  })
+  .strict();
+
+// Update Today's Available Status
+export const updateProductTodaysAvailableValidationSchema = z
+  .object({
+    isTodaysAvailable: z.boolean(),
+  })
+  .strict();
+
+// Update Sliding Status
+export const updateProductSlidingValidationSchema = z
+  .object({
+    isSliding: z.boolean(),
   })
   .strict();
