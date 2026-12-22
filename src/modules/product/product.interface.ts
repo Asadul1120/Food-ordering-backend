@@ -10,6 +10,7 @@ export interface ICreateProductInput {
 }
 
 export interface IProductQuery {
+  section?: "MENU" | "KITCHEN_STORE";
   page: number;
   limit: number;
   search?: string;

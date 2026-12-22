@@ -63,7 +63,7 @@ export const productQueryValidationSchema = z
     limit: z.coerce.number().int().min(1).max(100).default(10),
 
     search: z.string().trim().optional(),
-
+    section: z.enum(["MENU", "KITCHEN_STORE"]).optional(),
     categoryId: z.string().optional(),
     isTodaysAvailable: z
       .enum(["true", "false"])

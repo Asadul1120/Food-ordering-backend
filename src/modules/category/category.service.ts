@@ -9,6 +9,9 @@ import {
   IUpdateCategoryInput,
 } from "./category.interface.ts";
 
+
+
+
 const CreateCategory = async (
   payload: ICreateCategoryInput,
   file?: Express.Multer.File,
@@ -55,6 +58,7 @@ const CreateCategory = async (
   try {
     const category = await prisma.category.create({
       data: {
+        section: payload.section,
         name,
         slug,
         description: description || null,
@@ -65,6 +69,7 @@ const CreateCategory = async (
         id: true,
         name: true,
         slug: true,
+        section: true,
         description: true,
         imageUrl: true,
         isActive: true,
@@ -97,6 +102,7 @@ const GetAllCategories = async () => {
       id: true,
       name: true,
       slug: true,
+      section: true,
       description: true,
       imageUrl: true,
       isActive: true,
@@ -117,6 +123,7 @@ const GetAdminCategories = async () => {
       id: true,
       name: true,
       slug: true,
+      section: true,
       description: true,
       imageUrl: true,
       isActive: true,
@@ -138,6 +145,7 @@ const GetCategoryById = async (categoryId: string) => {
       id: true,
       name: true,
       slug: true,
+      section: true,
       description: true,
       imageUrl: true,
       isActive: true,
@@ -221,6 +229,8 @@ const UpdateCategory = async (
         id: categoryId,
       },
       data: {
+        section: payload.section,
+
         ...(payload.name !== undefined && {
           name: payload.name,
         }),
@@ -246,6 +256,7 @@ const UpdateCategory = async (
         id: true,
         name: true,
         slug: true,
+        section: true,
         description: true,
         imageUrl: true,
         isActive: true,

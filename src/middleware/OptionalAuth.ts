@@ -29,7 +29,15 @@ export const OptionalAuth: RequestHandler = catchAsync(
       throw new AppError(401, "Invalid or expired access token");
     }
 
-    if (typeof decoded === "string" || typeof decoded.userId !== "string") {
+    // if (typeof decoded === "string" || typeof decoded.userId !== "string") {
+    //   throw new AppError(401, "Invalid access token");
+    // }
+
+    if (
+      typeof decoded === "string" ||
+      decoded.tokenType !== "access" ||
+      typeof decoded.userId !== "string"
+    ) {
       throw new AppError(401, "Invalid access token");
     }
 

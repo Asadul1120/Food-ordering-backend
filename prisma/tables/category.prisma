@@ -1,5 +1,6 @@
 model Category {
   id            String  @id @default(ulid())
+  section       CategorySection @default(MENU)
   name          String  @unique
   slug          String  @unique
   description   String?
@@ -14,3 +15,10 @@ model Category {
 
   @@map("categories")
 }
+
+
+enum CategorySection {
+  MENU
+  KITCHEN_STORE
+}
+

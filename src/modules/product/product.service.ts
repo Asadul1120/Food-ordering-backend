@@ -20,7 +20,15 @@ const CreateProduct = async (
   payload: ICreateProductInput,
   file?: Express.Multer.File,
 ) => {
-  const { categoryId, name, description, price, preparationTime } = payload;
+  const {
+    categoryId,
+    name,
+    description,
+    price,
+    preparationTime,
+    isTodaysAvailable,
+    isSliding,
+  } = payload;
 
   if (!file) {
     throw new AppError(400, "Product image is required");
@@ -75,6 +83,11 @@ const CreateProduct = async (
         description: description || null,
         price,
         preparationTime: preparationTime ?? null,
+
+        // Product status
+        isTodaysAvailable: isTodaysAvailable ?? false,
+        isSliding: isSliding ?? false,
+
         imageUrl: uploadedImage.secure_url,
         imagePublicId: uploadedImage.public_id,
       },
@@ -152,6 +165,7 @@ const GetAllProducts = async (query: IProductQuery, includeHidden = false) => {
       : {
           isAvailable: true,
           category: {
+            section: query.section ?? "MENU",
             isActive: true,
           },
         }),
@@ -248,6 +262,7 @@ const GetAdminProducts = async (query: IProductQuery) => {
     page,
     limit,
     search,
+    section,
     categoryId,
     minPrice,
     maxPrice,
@@ -263,6 +278,12 @@ const GetAdminProducts = async (query: IProductQuery) => {
   };
 
   const where = {
+    ...(section && {
+      category: {
+        section,
+      },
+    }),
+
     ...(categoryId && { categoryId }),
     ...(search && {
       OR: [
@@ -358,6 +379,7 @@ const GetProductById = async (productId: string) => {
           id: true,
           name: true,
           slug: true,
+          section: true,
         },
       },
     },
@@ -376,6 +398,7 @@ const GetFeaturedProducts = async () => {
       isFeatured: true,
       isAvailable: true,
       category: {
+        section: "MENU",
         isActive: true,
       },
     },
@@ -421,6 +444,7 @@ const GetProductsByCategory = async (
     },
     select: {
       id: true,
+      section: true,
     },
   });
 
@@ -430,6 +454,7 @@ const GetProductsByCategory = async (
 
   const result = await GetAllProducts({
     ...query,
+    section: category.section,
     categoryId,
   });
 
@@ -532,6 +557,13 @@ const UpdateProduct = async (
 
         ...(payload.preparationTime !== undefined && {
           preparationTime: payload.preparationTime,
+        }),
+        ...(payload.isTodaysAvailable !== undefined && {
+          isTodaysAvailable: payload.isTodaysAvailable,
+        }),
+
+        ...(payload.isSliding !== undefined && {
+          isSliding: payload.isSliding,
         }),
 
         ...(uploadedImage && {
@@ -670,6 +702,7 @@ const GetTodaysAvailableProducts = async () => {
       isTodaysAvailable: true,
       isAvailable: true,
       category: {
+        section: "MENU",
         isActive: true,
       },
     },
@@ -713,6 +746,7 @@ const GetSlidingProducts = async () => {
       isSliding: true,
       isAvailable: true,
       category: {
+        section: "MENU",
         isActive: true,
       },
     },
