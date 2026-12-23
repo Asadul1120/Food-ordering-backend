@@ -25,6 +25,7 @@ const app = express();
 // app.use(cors({ origin: config.frontend_url, credentials: true }));
 
 app.use(cors(corsOptions));
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
