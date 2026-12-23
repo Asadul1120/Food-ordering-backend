@@ -1,3 +1,4 @@
+
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/AppError.ts";
 
@@ -19,7 +20,17 @@ export function globalErrorHandler(
     message = error.message;
   } else {
     statusCode = error.statusCode ?? 500;
-    message = error.message || message;
+
+    // Only expose expected client errors (4xx).
+    // Never expose unexpected server errors (5xx).
+    if (statusCode >= 400 && statusCode < 500) {
+      message = error.message || "Request failed";
+    }
+  }
+
+  // Log unexpected server errors for debugging.
+  if (statusCode >= 500) {
+    console.error("Internal Server Error:", error);
   }
 
   res.status(statusCode).json({
