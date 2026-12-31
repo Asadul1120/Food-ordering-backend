@@ -458,6 +458,11 @@ const allBkashAttemptsFailed = (
   );
 
 // Check payment before changing order status
+
+const canConfirmPendingBkash = (role?: UserRole) => {
+  return role === UserRole.ADMIN || role === UserRole.SUPERVISOR;
+};
+
 const CheckOrderPayment = (
   payments: {
     paymentMethod: PaymentMethod;
@@ -486,10 +491,11 @@ const CheckOrderPayment = (
     !hasPaidPayment &&
     hasPendingBkash
   ) {
-    if (actorRole !== UserRole.ADMIN) {
+    //actorRole !== UserRole.ADMIN
+    if (!canConfirmPendingBkash(actorRole)) {
       throw new AppError(
         403,
-        "An admin must confirm delivery for a pending bKash payment",
+        "An admin or supervisor must confirm delivery for a pending bKash payment",
       );
     }
 
@@ -509,7 +515,7 @@ const CheckOrderPayment = (
     orderStatus === OrderStatus.CONFIRMED &&
     hasBkashPayment &&
     !hasPaidPayment &&
-    !(actorRole === UserRole.ADMIN && hasPendingBkash) &&
+    !(canConfirmPendingBkash(actorRole) && hasPendingBkash) &&
     !allBkashAttemptsFailed(payments)
   ) {
     throw new AppError(400, "Complete bKash payment before confirming order");
@@ -545,6 +551,13 @@ const UpdateOrderStatus = async (
   payload: IUpdateOrderStatusInput,
   actorRole?: UserRole,
 ) => {
+  // Supervisor cannot cancel orders
+  if (
+    actorRole === UserRole.SUPERVISOR &&
+    payload.orderStatus === OrderStatus.CANCELLED
+  ) {
+    throw new AppError(403, "Supervisors cannot cancel orders");
+  }
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`
       SELECT id FROM orders
@@ -646,10 +659,9 @@ const UpdateOrderStatus = async (
           orderId,
           paymentStatus: PaymentStatus.PENDING,
           paymentMethod: {
-            in:
-              actorRole === UserRole.ADMIN
-                ? [PaymentMethod.CASH_ON_DELIVERY, PaymentMethod.BKASH]
-                : [PaymentMethod.CASH_ON_DELIVERY],
+            in: canConfirmPendingBkash(actorRole)
+              ? [PaymentMethod.CASH_ON_DELIVERY, PaymentMethod.BKASH]
+              : [PaymentMethod.CASH_ON_DELIVERY],
           },
         },
 

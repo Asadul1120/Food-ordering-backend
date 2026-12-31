@@ -74,10 +74,10 @@ router.post(
   orderController.CreateOrder,
 );
 
-// Get all orders - Admin & Staff
+// Get all orders - Admin & Staff & supervisor
 router.get(
   "/",
-  Auth(UserRole.ADMIN, UserRole.STAFF),
+  Auth(UserRole.ADMIN, UserRole.STAFF, UserRole.SUPERVISOR),
   orderController.GetAllOrders,
 );
 
@@ -94,10 +94,10 @@ router.get(
 // Public order tracking
 router.get("/track/:orderNumber", orderController.GetOrderTracking);
 
-// Update order status - Admin & Staff
+// Update order status - Admin & Staff & supervisor
 router.patch(
   "/:id/status",
-  Auth(UserRole.ADMIN, UserRole.STAFF),
+  Auth(UserRole.ADMIN, UserRole.STAFF, UserRole.SUPERVISOR),
   validateRequest(updateOrderStatusValidationSchema),
   orderController.UpdateOrderStatus,
 );
@@ -109,10 +109,10 @@ router.patch(
   orderController.CancelOrder,
 );
 
-// Get order details - Admin & Staff
+// Get order details - Admin & Staff & Supervisor
 router.get(
   "/:id",
-  Auth(UserRole.ADMIN, UserRole.STAFF),
+  Auth(UserRole.ADMIN, UserRole.STAFF, UserRole.SUPERVISOR),
   orderController.GetOrderById,
 );
 

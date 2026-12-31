@@ -17,7 +17,7 @@ const router = Router();
 
 router.post(
   "/",
-  Auth(UserRole.ADMIN),
+  Auth(UserRole.ADMIN, UserRole.SUPERVISOR),
   uploadProductImage,
   validateRequest(createProductValidationSchema),
   productController.CreateProduct,
@@ -27,7 +27,7 @@ router.get("/", productController.GetAllProducts);
 
 router.get(
   "/admin",
-  Auth(UserRole.ADMIN, UserRole.STAFF),
+  Auth(UserRole.ADMIN, UserRole.STAFF, UserRole.SUPERVISOR),
   productController.GetAdminProducts,
 );
 
@@ -40,7 +40,7 @@ router.get("/category/:categoryId", productController.GetProductsByCategory);
 
 router.patch(
   "/:id",
-  Auth(UserRole.ADMIN),
+  Auth(UserRole.ADMIN, UserRole.SUPERVISOR),
   uploadProductImage,
   validateRequest(updateProductValidationSchema),
   productController.UpdateProduct,

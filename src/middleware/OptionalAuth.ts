@@ -58,6 +58,16 @@ export const OptionalAuth: RequestHandler = catchAsync(
       throw new AppError(401, "User account is unavailable");
     }
 
+    // Check role change
+    if (decoded.role !== user.role) {
+      throw new AppError(401, "Role changed. Please log in again");
+    }
+
+    // Restrict customer transaction actions
+    if (user.role === "SUPERVISOR") {
+      throw new AppError(403, "This action is not available to supervisors");
+    }
+
     req.user = {
       id: user.id,
       name: user.name,

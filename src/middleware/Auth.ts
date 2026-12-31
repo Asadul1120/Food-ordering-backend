@@ -139,6 +139,10 @@ const Auth = (...requiredRoles: UserRole[]) => {
     if (!user.isActive) {
       throw new AppError(httpStatus.FORBIDDEN, "Your account has not active.");
     }
+    // Check whether the user's role has changed
+    if (verifiedToken.role !== user.role) {
+      throw new AppError(401, "Role changed. Please log in again");
+    }
 
     // Check Role
     if (requiredRoles.length && !requiredRoles.includes(user.role)) {

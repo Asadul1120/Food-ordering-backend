@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UserRole } from "../../generated/prisma/enums.ts";
 
 export const userQueryValidationSchema = z.object({
   page: z
@@ -19,10 +20,9 @@ export const userQueryValidationSchema = z.object({
 
   search: z.string().trim().optional(),
 
-  role: z.enum(["ADMIN", "STAFF", "CUSTOMER"]).optional(),
+  role: z.enum(UserRole).optional(),
 });
 
-import { UserRole } from "../../generated/prisma/enums.ts";
 
 export const updateUserValidationSchema = z
   .object({

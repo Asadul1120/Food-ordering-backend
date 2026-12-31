@@ -7,8 +7,15 @@ import {
   productCategoryQueryValidationSchema,
   productQueryValidationSchema,
 } from "./product.validation.ts";
+import { UserRole } from "../../generated/prisma/enums.ts";
 
 const CreateProduct: RequestHandler = catchAsync(async (req, res) => {
+  if (
+    req.user?.role === UserRole.SUPERVISOR &&
+    (req.body.isSliding || req.body.isTodaysAvailable)
+  ) {
+    throw new AppError(403, "Only admins can set homepage promotions");
+  }
   const product = await productService.CreateProduct(req.body, req.file);
 
   apiResponse(res, {

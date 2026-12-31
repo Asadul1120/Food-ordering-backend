@@ -17,9 +17,9 @@ model User {
 
   @@map("users")
 }
-
 enum UserRole {
   ADMIN
   STAFF
   CUSTOMER
+  SUPERVISOR
 }

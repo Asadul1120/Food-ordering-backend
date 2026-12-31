@@ -22,6 +22,14 @@ import type {
 } from "./auth.interface.ts";
 import { generateOtp, verifyOtp } from "../../utils/otp.utils.ts";
 
+const needsLoginOtp = (role: UserRole) => {
+  return (
+    role === UserRole.ADMIN ||
+    role === UserRole.STAFF ||
+    role === UserRole.SUPERVISOR
+  );
+};
+
 const RegisterUser = async (payload: IRegisterInput) => {
   const { name, phone, email, password } = payload;
 
@@ -116,7 +124,7 @@ const LoginUser = async (payload: ILoginInput) => {
     throw new AppError(401, "Invalid password");
   }
 
-  if (user.role === UserRole.ADMIN || user.role === UserRole.STAFF) {
+  if (needsLoginOtp(user.role)) {
     const otpValue = await generateOtp(user.email, OtpPurpose.LOGIN);
     await sendEmail({
       to: user.email,
@@ -124,7 +132,7 @@ const LoginUser = async (payload: ILoginInput) => {
       templateName: "otp-verification",
       templateData: {
         name: user.name,
-        email :user.email,
+        email: user.email,
         otp: otpValue,
         expirationMinutes: 5,
       },
@@ -165,7 +173,7 @@ const verifyLoginOtp = async (payload: IVerifyOtpInput) => {
     throw new AppError(403, "Your account is disabled");
   }
 
-  if (user.role !== UserRole.ADMIN && user.role !== UserRole.STAFF) {
+  if (!needsLoginOtp(user.role)) {
     throw new AppError(403, "OTP login is not allowed");
   }
 
@@ -192,14 +200,11 @@ const verifyLoginOtp = async (payload: IVerifyOtpInput) => {
   };
 };
 
-
 /* =========================================
    FORGOT PASSWORD
 ========================================= */
 
-const ForgotPassword = async (
-  payload: IForgotPasswordInput,
-) => {
+const ForgotPassword = async (payload: IForgotPasswordInput) => {
   const responseMessage =
     "If an account exists with this email, a password reset code has been sent.";
 
@@ -224,10 +229,7 @@ const ForgotPassword = async (
   }
 
   // Generate 6-digit OTP
-  const otp = await generateOtp(
-    user.email,
-    OtpPurpose.FORGOT_PASSWORD,
-  );
+  const otp = await generateOtp(user.email, OtpPurpose.FORGOT_PASSWORD);
 
   // Send password reset email
   try {
@@ -254,14 +256,11 @@ const ForgotPassword = async (
   };
 };
 
-
 /* =========================================
    RESET PASSWORD
 ========================================= */
 
-const ResetPassword = async (
-  payload: IResetPasswordInput,
-) => {
+const ResetPassword = async (payload: IResetPasswordInput) => {
   const user = await prisma.user.findUnique({
     where: {
       email: payload.email.trim(),
@@ -275,16 +274,11 @@ const ResetPassword = async (
   });
 
   if (!user || !user.isActive) {
-    throw new AppError(
-      400,
-      "Invalid or expired verification code",
-    );
+    throw new AppError(400, "Invalid or expired verification code");
   }
 
   // Hash the new password
-  const hashedPassword = await hashPassword(
-    payload.newPassword,
-  );
+  const hashedPassword = await hashPassword(payload.newPassword);
 
   // Verify OTP and update password atomically
   await prisma.$transaction(async (tx) => {
@@ -301,10 +295,7 @@ const ResetPassword = async (
     });
 
     if (otpResult.count !== 1) {
-      throw new AppError(
-        400,
-        "Invalid or expired verification code",
-      );
+      throw new AppError(400, "Invalid or expired verification code");
     }
 
     await tx.user.update({
@@ -322,7 +313,6 @@ const ResetPassword = async (
     message: "Password reset successfully",
   };
 };
-
 
 const GetCurrentUser = async (userId: string) => {
   const user = await prisma.user.findUnique({
@@ -370,6 +360,10 @@ const refreshToken = async (refreshToken: string) => {
   }
 
   const user = await GetCurrentUser(decoded.userId);
+  // Login again after changing role
+  if (decoded.role !== user.role) {
+    throw new AppError(401, "Role changed. Please log in again");
+  }
 
   const jwtPayload = {
     userId: user.id,
